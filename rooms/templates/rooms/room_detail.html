@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ room.name }}{% endblock %}
+
+{% block content %}
+    <div class="room-detail">
+        <h2>{{ room.number }} — {{ room.name }}</h2>
+        <p><strong>Категорія:</strong> {{ room.category.name }}</p>
+        <p><strong>Місткість:</strong> {{ room.capacity }}</p>
+        <p><strong>Ціна за годину:</strong> {{ room.price_per_hour }} грн</p>
+        <p><strong>Особливості:</strong> {{ room.features|default:"Не вказано" }}</p>
+        <p><strong>Опис:</strong> {{ room.description|default:"Опис відсутній" }}</p>
+        <p>
+            <strong>Статус:</strong>
+            {% if room.is_available %}
+                Доступна для бронювання
+            {% else %}
+                Тимчасово недоступна
+            {% endif %}
+        </p>
+
+        <div class="inline-actions">
+            <a class="btn btn-outline" href="{% url 'room_availability' room.id %}">Переглянути доступність</a>
+
+            {% if room.is_available %}
+                <a class="btn btn-primary" href="{% url 'booking_create' room.id %}">Забронювати</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

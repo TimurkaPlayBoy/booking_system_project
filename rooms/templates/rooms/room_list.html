@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Список кімнат{% endblock %}
+
+{% block content %}
+    <h2 class="section-title">Доступні кімнати</h2>
+    <p class="section-subtitle">Знайди потрібний простір за назвою, категорією або місткістю.</p>
+
+    <form method="get" class="filter-form">
+        <div>
+            <label for="id_q">Пошук</label>
+            <input
+                id="id_q"
+                type="text"
+                name="q"
+                placeholder="Назва або номер кімнати"
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div>
+            <label for="id_category">Категорія</label>
+            <select id="id_category" name="category">
+                <option value="">Усі категорії</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="id_min_capacity">Мін. місткість</label>
+            <input
+                id="id_min_capacity"
+                type="number"
+                name="min_capacity"
+                placeholder="Напр. 6"
+                value="{{ selected_min_capacity }}"
+            >
+        </div>
+
+        <label for="id_available_only">
+            <input id="id_available_only" type="checkbox" name="available_only" {% if available_only == 'on' %}checked{% endif %}>
+            Тільки доступні
+        </label>
+
+        <button type="submit" class="btn btn-primary">Застосувати</button>
+    </form>
+
+    <div class="room-grid">
+        {% for room in rooms %}
+            <div class="room-card">
+                <div>
+                    <h3>{{ room.number }} — {{ room.name }}</h3>
+                    <p><strong>Категорія:</strong> {{ room.category }}</p>
+                    <p><strong>Місткість:</strong> {{ room.capacity }}</p>
+                    <p><strong>Ціна за годину:</strong> {{ room.price_per_hour }} грн</p>
+                </div>
+
+                <a href="{% url 'room_detail' room.id %}" class="btn btn-primary">Детальніше</a>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                Кімнат за вашим запитом не знайдено.
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

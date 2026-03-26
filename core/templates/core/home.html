@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Головна{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <h2>Система бронювання кімнат для сучасного простору</h2>
+        <p>
+            Знаходь вільні кімнати, перевіряй доступність у реальному часі,
+            керуй своїми бронюваннями та працюй без хаосу.
+        </p>
+        <a href="{% url 'room_list' %}" class="btn btn-primary">
+    Забронювати зараз
+</a>
+    </section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Booking System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <header class="navbar">
+    <div class="nav-container">
+        <div class="nav-left">
+            <a href="{% url 'home' %}" class="logo">
+                <img src="{% static 'images/rentora-logo.png' %}" alt="Rentora Logo" class="logo-img">
+            </a>
+        </div>
+
+        <nav class="nav-center nav-links">
+            <a href="{% url 'home' %}">Головна</a>
+            <a href="{% url 'room_list' %}">Кімнати</a>
+            <a href="{% url 'login' %}">Увійти</a>
+        </nav>
+
+        <div class="nav-right">
+            <a href="{% url 'register' %}" class="register-btn">Реєстрація</a>
+        </div>
+    </div>
+</header>
+
+    <main class="page-shell">
+        {% if messages %}
+            <div class="messages-wrap">
+                {% for message in messages %}
+                    <div class="message-box {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

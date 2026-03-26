@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Мої бронювання{% endblock %}
+
+{% block content %}
+    <h2>Мої бронювання</h2>
+
+    {% for booking in bookings %}
+        <div class="room-card">
+            <h3>{{ booking.room.number }} — {{ booking.room.name }}</h3>
+            <p><strong>Початок:</strong> {{ booking.start_datetime }}</p>
+            <p><strong>Завершення:</strong> {{ booking.end_datetime }}</p>
+            <p><strong>Статус:</strong> {{ booking.get_status_display }}</p>
+            <p><strong>Створено:</strong> {{ booking.created_at }}</p>
+
+            <a href="{% url 'room_availability' booking.room.id %}" class="btn">Переглянути доступність</a>
+
+            {% if booking.status != 'cancelled' %}
+                <a href="{% url 'edit_booking' booking.id %}" class="btn">Редагувати</a>
+
+                <form method="post" action="{% url 'cancel_booking' booking.id %}" style="margin-top: 10px;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn">Скасувати бронювання</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>У вас поки немає бронювань.</p>
+    {% endfor %}
+{% endblock %}

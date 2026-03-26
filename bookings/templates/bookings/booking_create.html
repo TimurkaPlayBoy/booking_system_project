@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Створення бронювання{% endblock %}
+
+{% block content %}
+    <h2>Бронювання кімнати: {{ room.name }}</h2>
+
+    <div class="room-detail">
+        <p><strong>Категорія:</strong> {{ room.category.name }}</p>
+        <p><strong>Місткість:</strong> {{ room.capacity }}</p>
+        <p><strong>Ціна за годину:</strong> {{ room.price_per_hour }} грн</p>
+    </div>
+
+    <form method="post" class="booking-form" id="booking-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div id="availability-message" class="availability-message"></div>
+
+        <button type="submit" class="btn">Підтвердити бронювання</button>
+    </form>
+
+    <section class="room-detail" style="margin-top: 20px;">
+        <h3>Поточні бронювання кімнати</h3>
+
+        {% for booking in existing_bookings %}
+            <p>
+                <strong>{{ booking.start_datetime }}</strong>
+                —
+                <strong>{{ booking.end_datetime }}</strong>
+                ({{ booking.get_status_display }})
+            </p>
+        {% empty %}
+            <p>Для цієї кімнати поки немає активних бронювань.</p>
+        {% endfor %}
+    </section>
+
+    <script>
+        const startInput = document.getElementById('id_start_datetime');
+        const endInput = document.getElementById('id_end_datetime');
+        const availabilityMessage = document.getElementById('availability-message');
+        const roomId = '{{ room.id }}';
+
+        function checkAvailability() {
+            const startValue = startInput.value;
+            const endValue = endInput.value;
+
+            if (!startValue || !endValue) {
+                availabilityMessage.textContent = '';
+                availabilityMessage.className = 'availability-message';
+                return;
+            }
+
+            const url = `/bookings/check-availability/?room_id=${roomId}&start_datetime=${encodeURIComponent(startValue)}&end_datetime=${encodeURIComponent(endValue)}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    availabilityMessage.textContent = data.message;
+
+                    if (data.available) {
+                        availabilityMessage.className = 'availability-message success-message';
+                    } else {
+                        availabilityMessage.className = 'availability-message error-message';
+                    }
+                })
+                .catch(() => {
+                    availabilityMessage.textContent = 'Помилка під час перевірки доступності.';
+                    availabilityMessage.className = 'availability-message error-message';
+                });
+        }
+
+        startInput.addEventListener('change', checkAvailability);
+        endInput.addEventListener('change', checkAvailability);
+    </script>
+{% endblock %}
